@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>中文翻译 · GitHub 项目 README 翻译器</title>
+  <meta name="description" content="把 GitHub 开源项目的 README 翻译成简体中文，保留代码、命令和链接。" />
+  <style>
+    :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#17202a; --muted:#667085; --line:#e4e7ec; --accent:#d92d20; --accent2:#175cd3; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --card:#161b22; --text:#e6edf3; --muted:#8b949e; --line:#30363d; --accent:#ff6b5e; --accent2:#58a6ff; } }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:34px 20px 18px; text-align:center; }
+    h1 { margin:0; font-size:clamp(30px,6vw,52px); letter-spacing:.02em; }
+    h1 span { color:var(--accent); }
+    .sub { color:var(--muted); margin-top:10px; line-height:1.7; }
+    main { width:min(980px,calc(100% - 28px)); margin:0 auto 48px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,.06); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    input, select, textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:13px 14px; background:transparent; color:var(--text); font:inherit; }
+    #repo { flex:1 1 420px; font-size:17px; }
+    button { border:0; border-radius:12px; padding:13px 18px; font:inherit; font-weight:700; cursor:pointer; background:var(--accent); color:white; }
+    button.secondary { background:transparent; color:var(--text); border:1px solid var(--line); }
+    button:disabled { opacity:.55; cursor:wait; }
+    .examples,.tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .chip { padding:8px 11px; border-radius:999px; background:transparent; color:var(--accent2); border:1px solid var(--line); font-weight:600; }
+    details { margin-top:14px; color:var(--muted); }
+    details .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:12px; }
+    label { display:block; font-size:14px; margin-bottom:6px; }
+    #status { min-height:24px; color:var(--muted); margin:16px 2px; line-height:1.6; }
+    progress { width:100%; height:10px; display:none; }
+    #resultCard { display:none; margin-top:16px; }
+    .meta { color:var(--muted); line-height:1.7; word-break:break-word; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0; }
+    .tabs button { background:transparent; color:var(--text); border:1px solid var(--line); }
+    .tabs button.active { background:var(--accent2); border-color:var(--accent2); color:white; }
+    article { line-height:1.85; overflow-wrap:anywhere; }
+    article img { max-width:100%; height:auto; }
+    article pre { overflow:auto; padding:14px; border-radius:12px; background:rgba(127,127,127,.14); }
+    article code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    article table { display:block; overflow:auto; border-collapse:collapse; }
+    article th, article td { border:1px solid var(--line); padding:7px 10px; }
+    article a { color:var(--accent2); }
+    textarea { min-height:180px; resize:vertical; }
+    .history { margin-top:16px; }
+    .history button { margin:0 8px 8px 0; }
+    footer { text-align:center; color:var(--muted); padding:0 20px 34px; line-height:1.7; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><span>中文翻译</span> · GitHub README</h1>
+    <div class="sub">粘贴别人开源项目的链接，把 README 翻译成简体中文。<br>代码、命令、链接和图片尽量原样保留。</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="row">
+        <input id="repo" placeholder="例如 https://github.com/LibreTranslate/LibreTranslate 或 LibreTranslate/LibreTranslate" autocomplete="off" />
+        <button id="translateBtn">翻译成中文</button>
+      </div>
+      <div class="examples">
+        <button class="chip" data-repo="LibreTranslate/LibreTranslate">试试 LibreTranslate</button>
+        <button class="chip" data-repo="argosopentech/argos-translate">试试 Argos Translate</button>
+        <button class="chip" data-repo="pot-app/pot-desktop">试试 Pot</button>
+        <button class="chip" data-repo="shanraisshan/claude-code-best-practice">试试 Claude Code Best Practice</button>
+      </div>
+
+      <details>
+        <summary>翻译服务设置（可选）</summary>
+        <div class="grid">
+          <div>
+            <label for="provider">服务</label>
+            <select id="provider">
+              <option value="mymemory">MyMemory 免费接口</option>
+              <option value="libre">LibreTranslate 自建 / 付费接口</option>
+            </select>
+          </div>
+          <div>
+            <label for="email">MyMemory 邮箱（可提高免费额度）</label>
+            <input id="email" type="email" placeholder="you@example.com" />
+          </div>
+          <div>
+            <label for="libreUrl">LibreTranslate 地址</label>
+            <input id="libreUrl" placeholder="https://libretranslate.example.com" />
+          </div>
+          <div>
+            <label for="libreKey">LibreTranslate API Key</label>
+            <input id="libreKey" type="password" placeholder="没有可留空" />
+          </div>
+        </div>
+        <p>设置只保存在你自己的浏览器里。免费接口有额度限制；长期使用建议自建 LibreTranslate，或换成自己的翻译 API。</p>
+      </details>
+
+      <details>
+        <summary>没有 README？粘贴文本翻译</summary>
+        <p><textarea id="pasteText" placeholder="把英文文档、Issue 或说明文字粘贴到这里"></textarea></p>
+        <button id="pasteBtn" class="secondary">翻译粘贴的文本</button>
+      </details>
+    </section>
+
+    <div id="status"></div>
+    <progress id="progress" max="100" value="0"></progress>
+
+    <section id="resultCard" class="card">
+      <h2 id="title">译稿</h2>
+      <div id="meta" class="meta"></div>
+      <div class="tabs">
+        <button data-view="zh" class="active">中文译稿</button>
+        <button data-view="both">双语对照</button>
+        <button data-view="en">原文</button>
+      </div>
+      <div class="tools">
+        <button id="copyBtn" class="secondary">复制中文 Markdown</button>
+        <button id="downloadBtn" class="secondary">下载中文 Markdown</button>
+        <button id="openBtn" class="secondary">打开原仓库</button>
+      </div>
+      <article id="article"></article>
+    </section>
+
+    <section class="card history">
+      <h2>最近翻译</h2>
+      <div id="history"><span class="meta">还没有记录。</span></div>
+    </section>
+  </main>
+
+  <footer>翻译结果仅供理解项目使用，重要命令和配置请对照原文确认。</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = { repo:'', url:'', original:'', translated:'', view:'zh' };
+
+    for (const id of ['provider','email','libreUrl','libreKey']) {
+      const saved = localStorage.getItem('zh-translator:' + id);
+      if (saved) $(id).value = saved;
+      $(id).addEventListener('change', () => localStorage.setItem('zh-translator:' + id, $(id).value.trim()));
+    }
+
+    function setStatus(text, done, total) {
+      $('status').textContent = text;
+      const bar = $('progress');
+      if (total) { bar.style.display = 'block'; bar.value = Math.round(done / total * 100); }
+      else bar.style.display = 'none';
+    }
+
+    function parseRepo(input) {
+      const text = input.trim().replace(/\.git$/, '');
+      const match = text.match(/github\.com[/:]([^/\s]+)\/([^/\s#?]+)/i) || text.match(/^([^/\s]+)\/([^/\s]+)$/);
+      if (!match) throw new Error('请输入 GitHub 仓库链接，或 owner/repo 格式。');
+      return { owner: match[1], repo: match[2] };
+    }
+
+    async function fetchRepo(owner, repo) {
+      const headers = { Accept:'application/vnd.github+json' };
+      const metaRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers });
+      if (!metaRes.ok) throw new Error(`读取仓库失败（${metaRes.status}）。请确认仓库是公开的，名称没有写错。`);
+      const meta = await metaRes.json();
+      const readmeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/readme`, {
+        headers:{ ...headers, Accept:'application/vnd.github.raw+json' }
+      });
+      if (!readmeRes.ok) throw new Error('这个仓库没有找到 README，可以改用“粘贴文本翻译”。');
+      return { meta, readme: await readmeRes.text() };
+    }
+
+    function protect(text) {
+      const saved = [];
+      const keep = (value) => { saved.push(value); return `ZXQKEEP${saved.length - 1}QXZ`; };
+      let out = text
+        .replace(/```[\s\S]*?```/g, keep)
+        .replace(/`[^`\n]+`/g, keep)
+        .replace(/!\[[^\]]*\]\([^)]+\)/g, keep)
+        .replace(/https?:\/\/[^\s)]+/g, keep)
+        .replace(/<[^>]+>/g, keep);
+      return { out, saved };
+    }
+
+    function restore(text, saved) {
+      return text.replace(/ZXQKEEP(\d+)QXZ/g, (_, i) => saved[Number(i)] ?? '');
+    }
+
+    function splitBlocks(markdown) {
+      const blocks = [];
+      let current = [];
+      let inFence = false;
+      for (const line of markdown.split('\n')) {
+        if (/^\s*```/.test(line)) inFence = !inFence;
+        if (!inFence && line.trim() === '' && current.length) {
+          blocks.push(current.join('\n')); current = [];
+        } else current.push(line);
+      }
+      if (current.length) blocks.push(current.join('\n'));
+      return blocks;
+    }
+
+    function chunks(text, max = 450) {
+      const parts = [];
+      let rest = text;
+      while (rest.length > max) {
+        let cut = Math.max(rest.lastIndexOf('. ', max), rest.lastIndexOf('\n', max), rest.lastIndexOf(' ', max));
+        if (cut < max * .45) cut = max;
+        parts.push(rest.slice(0, cut + 1)); rest = rest.slice(cut + 1);
+      }
+      if (rest) parts.push(rest);
+      return parts;
+    }
+
+    async function translateChunk(text) {
+      if (!/[A-Za-z]{2,}/.test(text)) return text;
+      if ($('provider').value === 'libre') {
+        const base = $('libreUrl').value.trim().replace(/\/$/, '');
+        if (!base) throw new Error('请先填写 LibreTranslate 地址。');
+        const res = await fetch(base + '/translate', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({ q:text, source:'auto', target:'zh', format:'text', api_key:$('libreKey').value.trim() || undefined })
+        });
+        if (!res.ok) throw new Error(`LibreTranslate 请求失败（${res.status}）。`);
+        return (await res.json()).translatedText;
+      }
+      const params = new URLSearchParams({ q:text, langpair:'en|zh-CN' });
+      const email = $('email').value.trim();
+      if (email) params.set('de', email);
+      const res = await fetch('https://api.mymemory.translated.net/get?' + params);
+      if (!res.ok) throw new Error(`免费翻译接口请求失败（${res.status}），可能已达到额度上限。`);
+      const data = await res.json();
+      const translated = data?.responseData?.translatedText;
+      if (!translated || /QUERY LENGTH LIMIT|INVALID|MYMEMORY WARNING/i.test(translated)) {
+        throw new Error('免费翻译额度可能已用完。可以填写邮箱提高额度，或改用自建 LibreTranslate。');
+      }
+      return translated;
+    }
+
+    async function translateMarkdown(markdown) {
+      const blocks = splitBlocks(markdown);
+      const jobs = [];
+      blocks.forEach((block, index) => {
+        if (/^\s*```/.test(block) || !/[A-Za-z]{2,}/.test(block)) return;
+        const { out, saved } = protect(block);
+        for (const part of chunks(out)) jobs.push({ index, part, saved });
+      });
+      const pieces = new Map();
+      let done = 0;
+      for (const job of jobs) {
+        const translated = restore(await translateChunk(job.part), job.saved);
+        if (!pieces.has(job.index)) pieces.set(job.index, []);
+        pieces.get(job.index).push(translated);
+        done++;
+        setStatus(`正在翻译：${done} / ${jobs.length} 段`, done, jobs.length);
+      }
+      return blocks.map((block, index) => pieces.has(index) ? pieces.get(index).join('') : block).join('\n\n');
+    }
+
+    function render() {
+      let markdown = state.translated;
+      if (state.view === 'en') markdown = state.original;
+      if (state.view === 'both') {
+        const en = splitBlocks(state.original), zh = splitBlocks(state.translated);
+        markdown = en.map((block, i) => `${zh[i] || ''}\n\n> ${block.replace(/\n/g, '\n> ')}`).join('\n\n---\n\n');
+      }
+      $('article').innerHTML = DOMPurify.sanitize(marked.parse(markdown || ''));
+    }
+
+    function saveHistory() {
+      if (!state.repo) return;
+      const key = 'zh-translator:history';
+      const old = JSON.parse(localStorage.getItem(key) || '[]').filter(x => x.repo !== state.repo);
+      old.unshift({ repo:state.repo, url:state.url, original:state.original, translated:state.translated, time:Date.now() });
+      localStorage.setItem(key, JSON.stringify(old.slice(0, 12)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const items = JSON.parse(localStorage.getItem('zh-translator:history') || '[]');
+      $('history').innerHTML = items.length ? '' : '<span class="meta">还没有记录。</span>';
+      for (const item of items) {
+        const btn = document.createElement('button');
+        btn.className = 'secondary'; btn.textContent = item.repo;
+        btn.onclick = () => {
+          Object.assign(state, item);
+          $('title').textContent = item.repo + ' · 中文译稿';
+          $('meta').textContent = '来自本地历史记录';
+          $('resultCard').style.display = 'block'; render();
+          window.scrollTo({ top:$('resultCard').offsetTop - 12, behavior:'smooth' });
+        };
+        $('history').appendChild(btn);
+      }
+    }
+
+    async function runRepo() {
+      const btn = $('translateBtn'); btn.disabled = true;
+      try {
+        const { owner, repo } = parseRepo($('repo').value);
+        setStatus('正在读取 GitHub 仓库和 README…');
+        const { meta, readme } = await fetchRepo(owner, repo);
+        state.repo = meta.full_name; state.url = meta.html_url; state.original = readme;
+        state.translated = await translateMarkdown(readme);
+        $('title').textContent = meta.full_name + ' · 中文译稿';
+        $('meta').textContent = `${meta.description || ''} 星标 ${meta.stargazers_count.toLocaleString()} · 主要语言 ${meta.language || '未标注'} · 许可证 ${meta.license?.spdx_id || '未标注'}`;
+        $('resultCard').style.display = 'block';
+        render(); saveHistory();
+        setStatus('翻译完成。代码和命令已尽量保留，执行前请对照原文。');
+      } catch (err) { setStatus(err.message || String(err)); }
+      finally { btn.disabled = false; $('progress').style.display = 'none'; }
+    }
+
+    async function runPaste() {
+      const text = $('pasteText').value.trim();
+      if (!text) return setStatus('先粘贴要翻译的文本。');
+      $('pasteBtn').disabled = true;
+      try {
+        state.repo = ''; state.url = ''; state.original = text;
+        state.translated = await translateMarkdown(text);
+        $('title').textContent = '粘贴文本 · 中文译稿'; $('meta').textContent = '';
+        $('resultCard').style.display = 'block'; render();
+        setStatus('翻译完成。');
+      } catch (err) { setStatus(err.message || String(err)); }
+      finally { $('pasteBtn').disabled = false; $('progress').style.display = 'none'; }
+    }
+
+    $('translateBtn').onclick = runRepo;
+    $('repo').addEventListener('keydown', e => { if (e.key === 'Enter') runRepo(); });
+    $('pasteBtn').onclick = runPaste;
+    document.querySelectorAll('[data-repo]').forEach(btn => btn.onclick = () => { $('repo').value = btn.dataset.repo; runRepo(); });
+    document.querySelectorAll('[data-view]').forEach(btn => btn.onclick = () => {
+      state.view = btn.dataset.view;
+      document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x === btn));
+      render();
+    });
+    $('copyBtn').onclick = async () => { await navigator.clipboard.writeText(state.translated); setStatus('中文 Markdown 已复制。'); };
+    $('downloadBtn').onclick = () => {
+      const blob = new Blob([state.translated], { type:'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (state.repo || 'translated').replace('/', '-') + '-README-zh-CN.md';
+      a.click(); URL.revokeObjectURL(a.href);
+    };
+    $('openBtn').onclick = () => { if (state.url) window.open(state.url, '_blank', 'noopener'); };
+    renderHistory();
+  </script>
+</body>
+</html>
